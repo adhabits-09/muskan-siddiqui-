@@ -458,18 +458,12 @@
                         <input id="inp_name" type="text" class="form-control" required>
                     </div>
                     <div class="col-12">
-                        <label class="form-label d-flex align-items-center gap-2" for="inp_phone">
-                            <i data-lucide="phone" style="width:16px;"></i> Phone *
-                        </label>
-                        <input id="inp_phone" type="tel" class="form-control" required maxlength="10" inputmode="numeric">
-                    </div>
-                    <div class="col-6">
                         <label class="form-label d-flex align-items-center gap-2" for="inp_age">
                             <i data-lucide="calendar" style="width:16px;"></i> Age *
                         </label>
                         <input id="inp_age" type="number" class="form-control" required min="15" max="65">
                     </div>
-                    <div class="col-6">
+                    <div class="col-12">
                         <label class="form-label d-flex align-items-center gap-2" for="inp_gender">
                             <i data-lucide="users" style="width:16px;"></i> Gender *
                         </label>
@@ -477,30 +471,6 @@
                             <option value="female" selected>Female</option>
                             <option value="male">Male</option>
                             <option value="other">Other</option>
-                        </select>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label d-flex align-items-center gap-2" for="inp_education">
-                            <i data-lucide="graduation-cap" style="width:16px;"></i> Education *
-                        </label>
-                        <select id="inp_education" class="form-select" required>
-                            <option value="" selected disabled>Select education</option>
-                            <option>10th Pass</option>
-                            <option>12th Pass</option>
-                            <option>Graduate</option>
-                            <option>Post Graduate</option>
-                            <option>Other</option>
-                        </select>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label d-flex align-items-center gap-2" for="inp_profession">
-                            <i data-lucide="briefcase" style="width:16px;"></i> Profession *
-                        </label>
-                        <select id="inp_profession" class="form-select" required>
-                            <option selected>Student</option>
-                            <option>Housewife</option>
-                            <option>Working Professional</option>
-                            <option>Other</option>
                         </select>
                     </div>
                     <div class="col-12">
@@ -584,20 +554,17 @@
     mainForm.addEventListener('submit',(e)=>{
         e.preventDefault();
         const name=document.getElementById('inp_name').value.trim();
-        const phone=document.getElementById('inp_phone').value.replace(/\D/g,'');
         const age=document.getElementById('inp_age').value;
         const gender=document.getElementById('inp_gender').value;
-        const profession=document.getElementById('inp_profession').value;
-        const education=document.getElementById('inp_education').value;
-        if(!name||phone.length<10||!age||!gender||!education||!profession){alert('Please fill all fields correctly.');return;}
+        if(!name||!age||!gender){alert('Please fill all fields correctly.');return;}
 
         if(SCRIPT_URL){
             const formData=new FormData();
-            formData.append('name',name);formData.append('phone',phone);formData.append('age',age);formData.append('gender',gender);formData.append('education',education);formData.append('profession',profession);formData.append('source',sourceInfo.value);formData.append('timestamp',new Date().toISOString());
+            formData.append('name',name);formData.append('age',age);formData.append('gender',gender);formData.append('source',sourceInfo.value);formData.append('timestamp',new Date().toISOString());
             fetch(SCRIPT_URL,{method:'POST',body:formData,mode:'no-cors'}).catch(()=>{});
         }
 
-        const msg=encodeURIComponent(`Hello Ma'am,\n\nI am interested in your program. Here are my details:\n\nName: ${name}\nPhone: ${phone}\nAge: ${age}\nGender: ${gender}\nEducation: ${education}\nProfession: ${profession}\n\nPlease share next steps. Thank you!`);
+        const msg=encodeURIComponent(`Hello Ma'am,\n\nI am interested in your program. Here are my details:\n\nName: ${name}\nAge: ${age}\nGender: ${gender}\n\nPlease share next steps. Thank you!`);
         if(typeof fbq!=='undefined'){fbq('track','Contact');fbq('track','Lead',{content_name:'WhatsApp Form',content_source:sourceInfo.value});}
         window.open(`https://wa.me/${WA_NUMBER_INT}?text=${msg}`,'_blank');
         closeForm();
