@@ -461,6 +461,12 @@
                         <input id="inp_name" type="text" class="form-control" required>
                     </div>
                     <div class="col-12">
+                        <label class="form-label d-flex align-items-center gap-2" for="inp_phone">
+                            <i data-lucide="phone" style="width:16px;"></i> Active Number *
+                        </label>
+                        <input id="inp_phone" type="tel" inputmode="numeric" maxlength="10" class="form-control" placeholder="10-digit mobile number" required>
+                    </div>
+                    <div class="col-12">
                         <label class="form-label d-flex align-items-center gap-2" for="inp_age">
                             <i data-lucide="calendar" style="width:16px;"></i> Age *
                         </label>
@@ -474,6 +480,19 @@
                             <option value="female" selected>Female</option>
                             <option value="male">Male</option>
                             <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label d-flex align-items-center gap-2" for="inp_qual">
+                            <i data-lucide="graduation-cap" style="width:16px;"></i> Qualification *
+                        </label>
+                        <select id="inp_qual" class="form-select" required>
+                            <option value="" selected disabled>Select qualification</option>
+                            <option>10th Pass</option>
+                            <option>12th Pass</option>
+                            <option>Graduate</option>
+                            <option>Post Graduate</option>
+                            <option>Other</option>
                         </select>
                     </div>
                     <div class="col-12">
@@ -551,6 +570,7 @@
     formBackdrop.addEventListener('click',closeForm);
     closeFormBtn.addEventListener('click',closeForm);
     privacyBtn.addEventListener('click',openPPNew);
+    document.getElementById('inp_phone').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,10);});
     document.getElementById('ppLinkForm').addEventListener('click',e=>{e.preventDefault();openPPNew();});
     ppCloseNew.addEventListener('click',closePPNew);
     ppOverlayNew.addEventListener('click',function(e){if(e.target===ppOverlayNew)closePPNew();});
@@ -563,7 +583,10 @@
         const name=document.getElementById('inp_name').value.trim();
         const age=document.getElementById('inp_age').value;
         const gender=document.getElementById('inp_gender').value;
-        if(!name||!age||!gender){alert('Please fill all fields correctly.');return;}
+        const phone=document.getElementById('inp_phone').value.trim();
+        const qual=document.getElementById('inp_qual').value;
+        if(!name||!age||!gender||!qual){alert('Please fill all fields correctly.');return;}
+        if(!/^[6-9]\d{9}$/.test(phone)){alert('Please enter a valid 10-digit mobile number.');return;}
         if(+age<18||+age>65){alert('This program is only for people aged 18 to 65.');return;}
         const consentRow=document.getElementById('inp_consent').closest('.mk-consent');
         if(!document.getElementById('inp_consent').checked){consentRow.classList.add('bad');return;}
@@ -571,11 +594,11 @@
 
         if(SCRIPT_URL){
             const formData=new FormData();
-            formData.append('name',name);formData.append('age',age);formData.append('gender',gender);formData.append('source',sourceInfo.value);formData.append('timestamp',new Date().toISOString());
+            formData.append('name',name);formData.append('age',age);formData.append('gender',gender);formData.append('phone',phone);formData.append('qualification',qual);formData.append('source',sourceInfo.value);formData.append('timestamp',new Date().toISOString());
             fetch(SCRIPT_URL,{method:'POST',body:formData,mode:'no-cors'}).catch(()=>{});
         }
 
-        const msg=encodeURIComponent(`Hello Ma'am,\n\nI am interested in your program. Here are my details:\n\nName: ${name}\nAge: ${age}\nGender: ${gender}\n\nPlease share next steps. Thank you!`);
+        const msg=encodeURIComponent(`Hello Ma'am,\n\nI am interested in your program. Here are my details:\n\nName: ${name}\nAge: ${age}\nGender: ${gender}\nNumber: ${phone}\nQualification: ${qual}\n\nPlease share next steps. Thank you!`);
         if(typeof fbq!=='undefined'){fbq('track','Contact');fbq('track','Lead',{content_name:'WhatsApp Form',content_source:sourceInfo.value});}
         window.open(`https://wa.me/${WA_NUMBER_INT}?text=${msg}`,'_blank');
         closeForm();
